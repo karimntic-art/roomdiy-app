@@ -37,6 +37,11 @@ jobs:
         run: flutter create --platforms=android --org com.roomdiy .
       - name: Remove incompatible generated test
         run: rm -f test/widget_test.dart
+
+- name: Update Google Mobile Ads
+        run: |
+          sed -i -E 's/(google_mobile_ads:).*/\1 ^9.2.0/' pubspec.yaml
+        
       - name: Install dependencies
         run: flutter pub get
 
