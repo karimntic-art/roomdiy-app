@@ -35,6 +35,29 @@ jobs:
 
       - name: Generate Android project
         run: flutter create --platforms=android --org com.roomdiy .
+
+
+      - name: Configure AdMob test App ID
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+
+          metadata = '''
+              <meta-data
+                  android:name="com.google.android.gms.ads.APPLICATION_ID"
+                  android:value="ca-app-pub-3940256099942544~3347511713"/>
+          '''
+
+          if "com.google.android.gms.ads.APPLICATION_ID" not in content:
+              content = content.replace("</application>", metadata + "\n    </application>")
+              manifest.write_text(content)
+          PY
+          
+
+        
       - name: Remove incompatible generated test
         run: rm -f test/widget_test.dart
 
