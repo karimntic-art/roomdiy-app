@@ -65,6 +65,40 @@ jobs:
         run: |
           sed -i -E 's/(google_mobile_ads:).*/\1 ^9.2.0/' pubspec.yaml
 
+      - name: Configure Flutter localizations
+        run: |
+          flutter pub add flutter_localizations
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("lib/src/app.dart")
+          source = path.read_text()
+
+          imp = "import 'package:flutter_localizations/flutter_localizations.dart';\n"
+          if "package:flutter_localizations/flutter_localizations.dart" not in source:
+              source = imp + source
+
+          config = """
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [
+                Locale('en'),
+                Locale('fr'),
+                Locale('es'),
+                Locale('de'),
+                Locale('pt'),
+              ],
+          """
+
+          if "localizationsDelegates:" not in source:
+              source = source.replace("MaterialApp(", "MaterialApp(\n" + config, 1)
+
+          path.write_text(source)
+          PY
+          
       - name: Install dependencies
         run: flutter pub get
 
