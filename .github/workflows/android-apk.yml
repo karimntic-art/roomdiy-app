@@ -35,7 +35,8 @@ jobs:
 
       - name: Generate Android project
         run: flutter create --platforms=android --org com.roomdiy .
-
+      - name: Remove incompatible generated test
+        run: rm -f test/widget_test.dart
       - name: Install dependencies
         run: flutter pub get
 
